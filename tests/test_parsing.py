@@ -44,6 +44,20 @@ class ParsingTests(unittest.TestCase):
             ("Q1", "1", "R")
         )
     
+    def test_wildcard_transition(self):
+        transitions = [
+            "(Q1, *) --> (Q2, *, R)"
+        ]
+        alphabet = {"0", "1", "_"}
+        result = get_delta_dict(transitions, alphabet)
+        self.assertEqual(len(result), 3)
+        for symbol in alphabet:
+            self.assertIn(("Q1", symbol), result)
+            self.assertEqual(
+                result[("Q1", symbol)],
+                ("Q2", symbol, "R")
+            )
+
     def test_parse_multi_tape_text(self):
         lines = [
             "NUM_TAPES = 2\n",
