@@ -4,8 +4,10 @@ def parse_string(s, par='{}', sep=',', ret=set):
     return ret(parts)
 
 
+
 def parse_text(lines):
     lines = [l.strip('\n').replace(' ', '') for l in lines if l != '\n']
+
     for line in lines:
         if line.startswith('NUM_TAPES='):
             num_tapes = int(line.strip('NUM_TAPES='))
@@ -16,10 +18,12 @@ def parse_text(lines):
         elif line.startswith('TRANSITION_FUNC='):
             transitions = lines[lines.index(line)+1:]
             break
-        if num_tapes <= 0:
-            raise ValueError("NUM_TAPES must be greater than 0")
-        
+
+    if num_tapes <= 0:
+        raise ValueError("NUM_TAPES must be greater than 0")
+
     return num_tapes, alphabet, states, transitions
+
 
 
 
