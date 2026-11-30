@@ -1,4 +1,5 @@
 """Tests for Member 1: Turing Machine core logic, state management, transitions."""
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -27,9 +28,13 @@ INVERSE = {
 
 def tape_content(tape):
     """Symbols written after the start symbol, without trailing blanks."""
-    start = next(i for i, s in tape.cells.items() if s == '>')
-    out = ''.join(tape.cells[i] for i in range(start + 1, tape.max_head + 1))
-    return out.rstrip('_')
+    symbols = []
+    node = tape.first
+    while node is not None:
+        symbols.append(node.symbol)
+        node = node.next
+    text = ''.join(symbols)
+    return text[text.index('>') + 1:].rstrip('_')
 
 
 def make(transitions=None, states=None, alphabet=None, num_tapes=1):
@@ -170,6 +175,60 @@ class ExampleMachineTests(unittest.TestCase):
         tm.load_input('1011')
         tm.run()
         self.assertEqual(tape_content(tm.tapes[0]), '1100')
+
+
+# Validation tests contributed by Member 3 (Muskan)
+class MachineValidationTests(unittest.TestCase):
+
+    def load_machine(self, content):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid_machine.txt"
+            path.write_text(content)
+            return TuringMachine.from_txt(str(path))
+
+    def test_invalid_initial_state(self):
+        content = """\
+NUM_TAPES = 1
+ALPHABET = {0, 1, >, _}
+STATES = {Q0, Qhalt}
+TRANSITION_FUNC =
+(Q0, >) --> (Qhalt, >, S)
+"""
+        with self.assertRaises(ValueError):
+            self.load_machine(content)
+
+    def test_missing_start_symbol(self):
+        content = """\
+NUM_TAPES = 1
+ALPHABET = {0, 1, _}
+STATES = {Qinit, Qhalt}
+TRANSITION_FUNC =
+(Qinit, _) --> (Qhalt, _, S)
+"""
+        with self.assertRaises(ValueError):
+            self.load_machine(content)
+    
+    def test_undefined_transition_state(self):
+        content = """\
+NUM_TAPES = 1
+ALPHABET = {0, 1, >, _}
+STATES = {Qinit, Qhalt}
+TRANSITION_FUNC =
+(Qbad, >) --> (Qhalt, >, S)
+"""
+        with self.assertRaises(ValueError):
+            self.load_machine(content)
+
+    def test_invalid_movement_direction(self):
+        content = """\
+NUM_TAPES = 1
+ALPHABET = {0, 1, >, _}
+STATES = {Qinit, Qhalt}
+TRANSITION_FUNC =
+(Qinit, >) --> (Qhalt, >, X)
+"""
+        with self.assertRaises(ValueError):
+            self.load_machine(content)
 
 
 if __name__ == '__main__':

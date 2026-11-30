@@ -125,7 +125,11 @@ class TuringMachine:
                 f'{sorted(self.halt_states)} must be in the set of states!')
 
     def _validate_transitions(self):
-        """Check every rule of delta before the machine is ever run."""
+        """Check every rule of delta before the machine is ever run.
+
+        Covers the source/destination state and movement checks added by
+        Member 3 (``_check_transitions``), plus arity and alphabet checks.
+        """
         n = self.num_tapes
         for key, value in self.transition_func.items():
             rule = f'{key} --> {value}'
@@ -154,6 +158,10 @@ class TuringMachine:
                     raise InvalidTransitionError(
                         f'{rule}: move "{move}" must be one of '
                         f'{sorted(self.valid_moves)}')
+
+    def _check_transitions(self):
+        """Kept for compatibility with Member 3's validation entry point."""
+        self._validate_transitions()
 
     def _init_tapes(self):
         return [Tape() for _ in range(self.num_tapes)]
