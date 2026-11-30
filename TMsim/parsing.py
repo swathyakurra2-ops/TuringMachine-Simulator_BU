@@ -16,6 +16,9 @@ def parse_text(lines):
         elif line.startswith('TRANSITION_FUNC='):
             transitions = lines[lines.index(line)+1:]
             break
+        if num_tapes <= 0:
+            raise ValueError("NUM_TAPES must be greater than 0")
+        
     return num_tapes, alphabet, states, transitions
 
 

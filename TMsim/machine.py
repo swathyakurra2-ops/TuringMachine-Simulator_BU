@@ -34,6 +34,7 @@ class TuringMachine:
     def _initialize(self):
         self._check_symbols()
         self._check_init_state()
+        self._check_transitions()
         self.state = self.init_state
         self.steps = 0
         self.tapes = self._init_tapes()
@@ -48,6 +49,30 @@ class TuringMachine:
         if self.init_state not in self.states:
             raise ValueError(
                 f'The required state "{self.init_state}" is not in the set of states!')
+    
+    def _check_transitions(self):
+        for config, instructions in self.transition_func.items():
+            current_state = config[0]
+            next_state = instructions[0]
+            
+            if current_state not in self.states:
+                raise ValueError(
+                    f"Undefined source state: {current_state}"
+                )
+            
+            if next_state not in self.states:
+                raise ValueError(
+                    f"Undefined destination state: {next_state}"
+                )
+            
+            k = 1 + self.num_tapes
+            moves = instructions[k:]
+            
+            for move in moves:
+                if move not in {'L', 'R', 'S'}:
+                    raise ValueError(
+                        f"Invalid movement direction: {move}"
+                    )
 
     def _init_tapes(self):
         empty_tapes = [Tape() for i in range(self.num_tapes)]
